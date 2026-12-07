@@ -11,19 +11,26 @@ interface RawNotificationRow {
   title: string;
   body: string;
   link_target?: string | null;
+  entity_type?: string | null;
+  entity_id?: string | null;
   metadata?: Record<string, unknown> | null;
   created_at: string;
   read_at?: string | null;
 }
 
 function mapRawNotification(row: RawNotificationRow): StaffNotification {
+  const derivedTarget = row.link_target
+    ? String(row.link_target)
+    : row.entity_type
+    ? '/?page=admin'
+    : null;
   return {
     id: String(row.id),
     type: (row.type as StaffNotificationType) || 'staff_alert',
     title: String(row.title || 'Thông báo quản trị'),
     body: String(row.body || ''),
-    linkTarget: row.link_target ? String(row.link_target) : null,
-    metadata: row.metadata || null,
+    linkTarget: derivedTarget,
+    metadata: row.metadata || (row.entity_type && row.entity_id ? { entityType: row.entity_type, entityId: row.entity_id } : null),
     createdAt: String(row.created_at || new Date().toISOString()),
     readAt: row.read_at ? String(row.read_at) : null,
   };
@@ -57,7 +64,7 @@ export async function listSchoolStaffNotifications(options: {
     // Fall back to direct table query
   }
 
-  // 2. Direct table fallback
+  // 2. Direct table fallback (matches public.notifications schema: recipient_id, entity_type, entity_id)
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData.session?.user.id;
   if (!userId) {
@@ -66,8 +73,8 @@ export async function listSchoolStaffNotifications(options: {
 
   const { data: rows, error: rowsError } = await supabase
     .from('notifications')
-    .select('id, type, title, body, link_target, metadata, created_at, read_at')
-    .eq('user_id', userId)
+    .select('id, type, title, body, entity_type, entity_id, created_at, read_at')
+    .eq('recipient_id', userId)
     .in('type', ['student_registration', 'post_created', 'post_reported', 'staff_alert'])
     .order('created_at', { ascending: false })
     .limit(limit);
@@ -86,25 +93,14 @@ export async function markStaffNotificationAsRead(
   notificationId: string,
 ): Promise<void> {
   const supabase = getSupabaseClient();
-  const now = new Date().toISOString();
-
-  await supabase
-    .from('notifications')
-    .update({ read_at: now })
-    .eq('id', notificationId);
+  await supabase.rpc('mark_my_notifications_read', {
+    p_notification_ids: [notificationId],
+  });
 }
 
 export async function markAllStaffNotificationsAsRead(): Promise<void> {
   const supabase = getSupabaseClient();
-  const { data: sessionData } = await supabase.auth.getSession();
-  const userId = sessionData.session?.user.id;
-  if (!userId) return;
-
-  const now = new Date().toISOString();
-  await supabase
-    .from('notifications')
-    .update({ read_at: now })
-    .eq('user_id', userId)
-    .is('read_at', null)
-    .in('type', ['student_registration', 'post_created', 'post_reported', 'staff_alert']);
+  await supabase.rpc('mark_my_notifications_read', {
+    p_notification_ids: null,
+  });
 }

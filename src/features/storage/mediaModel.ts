@@ -21,7 +21,7 @@ export type SignedMedia = {
 
 export const POST_MEDIA_MAX_BYTES = 5 * 1024 * 1024;
 export const AVATAR_MAX_BYTES = 3 * 1024 * 1024;
-export const POST_MEDIA_MAX_FILES = 5;
+export const POST_MEDIA_MAX_FILES = 3;
 
 const STORED_IMAGE_EXTENSIONS = Object.freeze({
   'image/jpeg':'jpg',
@@ -104,7 +104,7 @@ export function validatePostMediaFiles(
     : 0;
 
   if (safeExistingCount + files.length > POST_MEDIA_MAX_FILES) {
-    return 'Mỗi bài đăng được gắn tối đa 5 ảnh.';
+    return `Mỗi bài đăng được gắn tối đa ${POST_MEDIA_MAX_FILES} ảnh.`;
   }
 
   for (const file of files) {

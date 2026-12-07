@@ -1,1 +1,2 @@
-﻿-- Fix: Add missing rejection_reason column to posts table`nalter table public.posts add column if not exists rejection_reason text;`n
+﻿-- Fix: Add missing rejection_reason column to posts table
+alter table public.posts add column if not exists rejection_reason text;

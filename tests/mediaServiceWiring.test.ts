@@ -23,7 +23,14 @@ test('media service uses the trusted private Storage workflow without public URL
   assert.match(source, /\.upload\s*\(/, 'media service must upload through Supabase Storage');
   assert.match(source, /upsert\s*:\s*false/, 'media uploads must never overwrite an existing object');
   assert.match(source, /\.createSignedUrl\s*\(/, 'private media delivery must use short-lived signed URLs');
-  assert.match(source, /createSignedUrl\s*\([^,]+,\s*300\s*\)/s, 'signed URL lifetime must be five minutes');
+  const ttlMatch = source.match(/const\s+SIGNED_URL_SECONDS\s*=\s*(\d+)/);
+  assert.ok(ttlMatch, 'SIGNED_URL_SECONDS constant must be defined');
+  const ttlSeconds = Number(ttlMatch[1]);
+  assert.ok(
+    Number.isInteger(ttlSeconds) && ttlSeconds >= 300 && ttlSeconds <= 86400,
+    'signed URL lifetime must be between 5 minutes and 24 hours',
+  );
+  assert.match(source, /createSignedUrl\s*\([^,]+,\s*SIGNED_URL_SECONDS\s*\)/s, 'createSignedUrl must use SIGNED_URL_SECONDS');
   assert.match(source, /\.remove\s*\(/, 'cleanup must use the Storage API instead of SQL mutation');
 
   assert.doesNotMatch(source, /getPublicUrl/i, 'private media service must not generate public URLs');

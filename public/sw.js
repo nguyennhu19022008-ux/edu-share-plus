@@ -1,12 +1,10 @@
-const CACHE_NAME = 'edushare-plus-v3';
+const CACHE_NAME = 'edushare-plus-v4';
 const FONT_CACHE = 'edushare-fonts-v1';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/icons/icon.svg',
-  '/icons/icon-192.svg',
-  '/icons/icon-512.svg'
+  '/icons/icon.svg'
 ];
 
 self.addEventListener('install', (event) => {

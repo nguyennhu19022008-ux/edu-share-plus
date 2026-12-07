@@ -47,17 +47,11 @@ export async function listSchoolStaff(schoolId?: string | null): Promise<StaffMe
     return mergePreauthorizedStaff(rpcList, schoolId);
   }
 
-  // Fallback: query user_roles table and pre-authorized roster entries
+  // Fallback: query user_roles table (public.profiles uses account_status, not status)
   const { data: roleData } = await supabase
     .from('user_roles')
-    .select('user_id, assigned_at, roles(code, name), profiles(full_name, status)')
+    .select('user_id, assigned_at, roles(code, name), profiles(full_name, account_status)')
     .order('assigned_at', { ascending: false });
-
-  const { data: rosterData } = await supabase
-    .from('roster_entries')
-    .select('id, full_name, normalized_email, created_at, status')
-    .eq('grade_level', 'staff')
-    .order('created_at', { ascending: false });
 
   const list: StaffMember[] = [];
 
@@ -70,21 +64,7 @@ export async function listSchoolStaff(schoolId?: string | null): Promise<StaffMe
         roleCode: (row.roles as any)?.code || 'teacher_moderator',
         roleName: (row.roles as any)?.name || 'Giáo viên kiểm duyệt',
         assignedAt: row.assigned_at,
-        status: (row.profiles as any)?.status || 'active',
-      });
-    }
-  }
-
-  if (rosterData) {
-    for (const r of rosterData) {
-      list.push({
-        userId: 'pre-' + r.id,
-        email: r.normalized_email || '',
-        fullName: r.full_name || 'Giáo viên (Chờ đăng ký)',
-        roleCode: 'teacher_moderator',
-        roleName: 'Giáo viên (Đang chờ kích hoạt)',
-        assignedAt: r.created_at,
-        status: 'Chờ kích hoạt',
+        status: (row.profiles as any)?.account_status || 'approved',
       });
     }
   }
@@ -108,83 +88,7 @@ export async function assignSchoolStaff(input: AssignStaffInput): Promise<Assign
 
   if (error) {
     if (error.message.includes('Could not find the function') || error.message.includes('schema cache')) {
-      const { data: roleRow } = await supabase
-        .from('roles')
-        .select('id, name')
-        .eq('code', input.roleCode)
-        .single();
-
-      const roleId = roleRow?.id;
-      const roleName = roleRow?.name || (input.roleCode === 'school_admin' ? 'Quản trị viên trường' : 'Giáo viên kiểm duyệt');
-
-      const { data: { user: caller } } = await supabase.auth.getUser();
-      let schoolId = input.schoolId;
-      if (!schoolId && caller) {
-        const { data: callerProf } = await supabase.from('profiles').select('school_id').eq('user_id', caller.id).single();
-        schoolId = callerProf?.school_id;
-      }
-      if (!schoolId) {
-        const { data: firstSchool } = await supabase.from('schools').select('id').limit(1).single();
-        schoolId = firstSchool?.id;
-      }
-
-      const { data: prof } = await supabase
-        .from('profile_private')
-        .select('user_id, contact_email')
-        .ilike('contact_email', cleanEmail)
-        .limit(1);
-
-      const targetUserId = prof?.[0]?.user_id;
-
-      if (targetUserId && roleId && schoolId) {
-        await supabase
-          .from('user_roles')
-          .upsert({
-            user_id: targetUserId,
-            role_id: roleId,
-            school_id: schoolId,
-            assigned_at: new Date().toISOString(),
-            assigned_by: caller?.id,
-          });
-
-        await supabase
-          .from('profiles')
-          .update({
-            school_id: schoolId,
-            status: 'active',
-            account_status: 'approved',
-            updated_at: new Date().toISOString(),
-          })
-          .eq('user_id', targetUserId);
-
-        return {
-          success: true,
-          isPreauthorized: false,
-          userId: targetUserId,
-          email: cleanEmail,
-          roleCode: input.roleCode,
-          roleName,
-          message: `Đã cấp quyền ${roleName} cho tài khoản ${cleanEmail} thành công.`,
-        };
-      } else if (schoolId) {
-        await supabase.from('roster_entries').insert({
-          school_id: schoolId,
-          full_name: `Giáo viên (${cleanEmail})`,
-          identifier_hash: cleanEmail,
-          normalized_email: cleanEmail,
-          grade_level: 'staff',
-          status: 'active',
-        });
-
-        return {
-          success: true,
-          isPreauthorized: true,
-          email: cleanEmail,
-          roleCode: input.roleCode,
-          roleName,
-          message: `Đã lưu danh sách chờ cấp quyền. Khi tài khoản ${cleanEmail} đăng ký, quyền sẽ được tự động kích hoạt.`,
-        };
-      }
+      throw new Error('Chức năng phân quyền giáo viên (RPC assign_school_staff) chưa được triển khai trên máy chủ Supabase.');
     }
     throw new Error(`Không thể cấp quyền: ${error.message}`);
   }
@@ -192,12 +96,12 @@ export async function assignSchoolStaff(input: AssignStaffInput): Promise<Assign
   const res = data as any;
   return {
     success: true,
-    isPreauthorized: res.is_preauthorized,
-    userId: res.user_id,
-    email: res.email,
-    roleCode: res.role_code,
-    roleName: res.role_name,
-    message: res.message,
+    isPreauthorized: Boolean(res?.is_preauthorized),
+    userId: res?.user_id,
+    email: res?.email || cleanEmail,
+    roleCode: res?.role_code || input.roleCode,
+    roleName: res?.role_name || input.roleCode,
+    message: res?.message || 'Đã cấp quyền thành công.',
   };
 }
 
@@ -216,16 +120,7 @@ export async function revokeSchoolStaff(
 
   if (error) {
     if (error.message.includes('Could not find the function') || error.message.includes('schema cache')) {
-      const { data: roleRow } = await supabase.from('roles').select('id').eq('code', roleCode).single();
-      if (roleRow?.id) {
-        await supabase.from('user_roles').delete().match({ user_id: userId, role_id: roleRow.id });
-        return {
-          success: true,
-          userId,
-          roleCode,
-          message: 'Đã thu hồi vai trò thành công.',
-        };
-      }
+      throw new Error('Chức năng thu hồi quyền giáo viên (RPC revoke_school_staff) chưa được triển khai trên máy chủ Supabase.');
     }
     throw new Error(`Không thể thu hồi quyền: ${error.message}`);
   }

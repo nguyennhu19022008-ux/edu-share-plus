@@ -2,11 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { navigateLegacy } from '../app/legacyRouter';
 import StudentHeader from '../components/student/StudentHeader';
 import { useStudentAuth } from '../features/auth/session/AuthSessionProvider';
+import { currentRelativeTarget } from '../features/auth/session/routeAccess';
 import { listMySavedPosts, setPostSaved } from '../features/interactions/interactionService';
 import { SkeletonMarketplaceGrid } from '../components/common/Skeleton';
 import { StickerLoader } from '../components/common/StickerLoader';
 import { MarketplacePostCard, MarketplaceSmartStrip, MarketStatIcon } from '../features/marketplace/components/MarketplaceCards';
 import MarketplacePagination from '../features/marketplace/components/MarketplacePagination';
+import PartnerBookstoresSection from '../features/partners/PartnerBookstoresSection';
+import SidePosterRails from '../features/partners/SidePosterRails';
 import { deriveMarketplacePageState } from '../features/marketplace/marketplacePageModel';
 import {
   type MarketplaceReadResponse,
@@ -125,6 +128,17 @@ export default function MarketplacePage() {
   }), [debouncedKeyword, filters, page]);
 
   useEffect(() => {
+    if (!auth.authReady) return;
+    if (!auth.session) {
+      navigateLegacy('loginStudent', { next: currentRelativeTarget() });
+    }
+  }, [auth.authReady, auth.session]);
+
+  useEffect(() => {
+    if (!auth.authReady || !auth.session) {
+      return;
+    }
+
     const sequence = ++requestSequence.current;
     setLoading(true);
     setError(null);
@@ -142,7 +156,7 @@ export default function MarketplacePage() {
       .finally(() => {
         if (sequence === requestSequence.current) setLoading(false);
       });
-  }, [query, retryKey, page]);
+  }, [auth.authReady, auth.session, query, retryKey, page]);
 
   const studentClassLabel = useMemo(() => {
     if (filters.classId) {
@@ -363,7 +377,9 @@ export default function MarketplacePage() {
         </section>
 
         {!loading && !error ? <MarketplacePagination totalPages={view.totalPages} safePage={view.safePage} filteredCount={view.totalCount} onChange={changePage} /> : null}
+        <PartnerBookstoresSection />
       </main>
+      <SidePosterRails />
       <footer className="page-footer">Edu Share+ • Chia sẻ đồ dùng học tập an toàn trong mạng lưới trường học</footer>
     </>
   );

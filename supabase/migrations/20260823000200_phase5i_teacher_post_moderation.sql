@@ -36,13 +36,14 @@ begin
   select count(*) into v_total_count
   from public.posts p
   join public.profiles pr on pr.user_id = p.owner_id
+  left join public.school_classes sc on sc.id = p.class_id and sc.school_id = p.school_id
   where (v_role_code = 'admin' or p.school_id = v_school_id)
     and (v_status is null or v_status = '' or p.moderation_status = v_status)
     and (
       v_search = ''
       or p.title ilike '%' || v_search || '%'
       or pr.full_name ilike '%' || v_search || '%'
-      or coalesce(pr.student_class, '') ilike '%' || v_search || '%'
+      or coalesce(sc.label, '') ilike '%' || v_search || '%'
     );
 
   select coalesce(
@@ -53,10 +54,10 @@ begin
         'description', p.description,
         'tradeType', p.trade_type,
         'category', c.name,
-        'className', pr.student_class,
+        'className', sc.label,
         'ownerName', pr.full_name,
         'ownerEmail', (select email from auth.users where id = p.owner_id),
-        'price', p.price,
+        'price', p.sale_price,
         'moderationStatus', p.moderation_status,
         'lifecycleStatus', p.lifecycle_status,
         'isHidden', p.is_hidden,
@@ -75,19 +76,21 @@ begin
     select p.*
     from public.posts p
     join public.profiles pr on pr.user_id = p.owner_id
+    left join public.school_classes sc on sc.id = p.class_id and sc.school_id = p.school_id
     where (v_role_code = 'admin' or p.school_id = v_school_id)
       and (v_status is null or v_status = '' or p.moderation_status = v_status)
       and (
         v_search = ''
         or p.title ilike '%' || v_search || '%'
         or pr.full_name ilike '%' || v_search || '%'
-        or coalesce(pr.student_class, '') ilike '%' || v_search || '%'
+        or coalesce(sc.label, '') ilike '%' || v_search || '%'
       )
     order by p.created_at desc, p.id desc
     limit v_limit
     offset v_offset
   ) p
   left join public.categories c on c.id = p.category_id
+  left join public.school_classes sc on sc.id = p.class_id and sc.school_id = p.school_id
   join public.profiles pr on pr.user_id = p.owner_id;
 
   return jsonb_build_object(

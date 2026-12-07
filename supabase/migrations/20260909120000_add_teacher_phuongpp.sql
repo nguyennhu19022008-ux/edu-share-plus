@@ -5,7 +5,7 @@
 -- Email: phuongpp_thpt_nguyendu@bariavungtau.edu.vn
 -- ====================================================================
 
-do \$\$
+do $$
 declare
   v_school_id uuid;
   v_role_id uuid;
@@ -39,4 +39,4 @@ begin
     where user_id = v_user_id;
   end if;
 end;
-\$\$;
+$$;

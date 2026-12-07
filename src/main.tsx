@@ -10,6 +10,7 @@ import './styles/legacy-market.css';
 import './styles/legacy-student.css';
 import './styles/legacy-admin.css';
 import './styles/checkpoint.css';
+import './styles/side-posters.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Không tìm thấy #root.');

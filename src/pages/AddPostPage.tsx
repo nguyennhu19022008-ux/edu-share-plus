@@ -130,7 +130,7 @@ export default function AddPostPage() {
     if (!incomingFiles.length) return;
     const combined = [...selectedFiles, ...incomingFiles];
     if (combined.length > POST_MEDIA_MAX_FILES) {
-      setMediaError(`Mỗi bài đăng được gắn tối đa 5 ảnh. Bạn đã chọn tổng cộng ${combined.length} ảnh.`);
+      setMediaError(`Mỗi bài đăng được gắn tối đa ${POST_MEDIA_MAX_FILES} ảnh. Bạn đã chọn tổng cộng ${combined.length} ảnh.`);
       return;
     }
     const validationError = validatePostMediaFiles(combined);
@@ -461,11 +461,11 @@ export default function AddPostPage() {
                         <line x1="12" y1="5" x2="12" y2="19" />
                         <line x1="5" y1="12" x2="19" y2="12" />
                       </svg>
-                      {selectedFiles.length >= POST_MEDIA_MAX_FILES ? 'Đã chọn đủ 5 ảnh' : 'Chọn ảnh từ thiết bị'}
+                      {selectedFiles.length >= POST_MEDIA_MAX_FILES ? `Đã chọn đủ ${POST_MEDIA_MAX_FILES} ảnh` : 'Chọn ảnh từ thiết bị'}
                     </button>
                   </div>
                   <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
-                    Kéo thả hoặc nhấn để chọn • Tối đa 5 ảnh, mỗi ảnh không quá 5 MiB (JPEG, PNG, WebP).
+                    Kéo thả hoặc nhấn để chọn • Tối đa {POST_MEDIA_MAX_FILES} ảnh, mỗi ảnh không quá 5 MiB (JPEG, PNG, WebP).
                   </p>
                 </div>
               </div>

@@ -8,7 +8,7 @@ CREATE OR REPLACE FUNCTION public.notify_school_staff_on_student_signup()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, auth
+SET search_path = ''
 AS $$
 DECLARE
   staff_record RECORD;
@@ -16,35 +16,30 @@ BEGIN
   -- Only trigger for newly registered accounts waiting for review
   IF (TG_OP = 'INSERT' AND NEW.account_status = 'pending_review') OR
      (TG_OP = 'UPDATE' AND OLD.account_status IS DISTINCT FROM 'pending_review' AND NEW.account_status = 'pending_review') THEN
-    
+
     -- Find all staff members in the same school
     FOR staff_record IN
       SELECT ur.user_id
       FROM public.user_roles ur
       JOIN public.roles r ON r.id = ur.role_id
       WHERE ur.school_id = NEW.school_id
+        AND ur.revoked_at IS NULL
         AND r.code IN ('teacher_moderator', 'school_admin', 'admin', 'system_admin')
     LOOP
       INSERT INTO public.notifications (
-        user_id,
+        recipient_id,
         type,
         title,
         body,
-        link_target,
-        metadata
+        entity_type,
+        entity_id
       ) VALUES (
         staff_record.user_id,
         'student_registration',
         '📋 Yêu cầu duyệt tài khoản học sinh mới',
         COALESCE(NEW.full_name, 'Một học sinh') || ' vừa đăng ký tài khoản cần đối chiếu danh sách.',
-        '/?page=admin',
-        jsonb_build_object(
-          'student_user_id', NEW.user_id,
-          'student_name', NEW.full_name,
-          'school_id', NEW.school_id,
-          'class_id', NEW.class_id,
-          'event', 'student_signup'
-        )
+        'profile',
+        NEW.user_id
       );
     END LOOP;
   END IF;
@@ -65,17 +60,17 @@ CREATE OR REPLACE FUNCTION public.notify_school_staff_on_post_created()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, auth
+SET search_path = ''
 AS $$
 DECLARE
   staff_record RECORD;
   author_name TEXT;
   school_id_val UUID;
 BEGIN
-  -- Get author info and school
+  -- Get author info and school (public.posts uses owner_id)
   SELECT full_name, school_id INTO author_name, school_id_val
   FROM public.profiles
-  WHERE user_id = NEW.author_id;
+  WHERE user_id = NEW.owner_id;
 
   IF school_id_val IS NOT NULL THEN
     FOR staff_record IN
@@ -83,29 +78,23 @@ BEGIN
       FROM public.user_roles ur
       JOIN public.roles r ON r.id = ur.role_id
       WHERE ur.school_id = school_id_val
+        AND ur.revoked_at IS NULL
         AND r.code IN ('teacher_moderator', 'school_admin', 'admin', 'system_admin')
     LOOP
       INSERT INTO public.notifications (
-        user_id,
+        recipient_id,
         type,
         title,
         body,
-        link_target,
-        metadata
+        entity_type,
+        entity_id
       ) VALUES (
         staff_record.user_id,
         'post_created',
         '📦 Đồ dùng học tập mới đăng trên Chợ',
         COALESCE(author_name, 'Học sinh') || ' vừa đăng: "' || COALESCE(NEW.title, 'Đồ dùng học tập') || '".',
-        '/?page=admin',
-        jsonb_build_object(
-          'post_id', NEW.id,
-          'author_id', NEW.author_id,
-          'title', NEW.title,
-          'trade_type', NEW.trade_type,
-          'school_id', school_id_val,
-          'event', 'post_created'
-        )
+        'post',
+        NEW.id
       );
     END LOOP;
   END IF;
@@ -128,14 +117,14 @@ CREATE OR REPLACE FUNCTION public.list_school_staff_notifications(
 RETURNS JSONB
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, auth
+SET search_path = ''
 AS $$
 DECLARE
   v_user_id UUID;
   v_items JSONB;
   v_unread_count INTEGER;
 BEGIN
-  v_user_id := auth.uid();
+  v_user_id := (SELECT auth.uid());
   IF v_user_id IS NULL THEN
     RETURN jsonb_build_object('items', '[]'::jsonb, 'unread_count', 0);
   END IF;
@@ -143,26 +132,26 @@ BEGIN
   SELECT COALESCE(jsonb_agg(to_jsonb(n)), '[]'::jsonb)
   INTO v_items
   FROM (
-    SELECT 
+    SELECT
       id,
       type,
       title,
       body,
-      link_target,
-      metadata,
+      entity_type,
+      entity_id,
       created_at,
       read_at
     FROM public.notifications
-    WHERE user_id = v_user_id
+    WHERE recipient_id = v_user_id
       AND type IN ('student_registration', 'post_created', 'post_reported', 'staff_alert')
     ORDER BY created_at DESC
-    LIMIT LEAST(p_limit, 100)
+    LIMIT LEAST(GREATEST(COALESCE(p_limit, 30), 1), 100)
   ) n;
 
   SELECT COUNT(*)::INTEGER
   INTO v_unread_count
   FROM public.notifications
-  WHERE user_id = v_user_id
+  WHERE recipient_id = v_user_id
     AND type IN ('student_registration', 'post_created', 'post_reported', 'staff_alert')
     AND read_at IS NULL;
 
@@ -173,4 +162,5 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.list_school_staff_notifications(INTEGER) FROM public, anon;
 GRANT EXECUTE ON FUNCTION public.list_school_staff_notifications(INTEGER) TO authenticated;

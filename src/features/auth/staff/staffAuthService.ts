@@ -159,7 +159,6 @@ export async function getCurrentStaffContext(): Promise<StaffContext> {
       .from('profiles')
       .update({
         account_status: 'approved',
-        status: 'active',
         school_id: targetSchoolId,
         updated_at: new Date().toISOString(),
       })

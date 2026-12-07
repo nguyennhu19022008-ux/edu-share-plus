@@ -130,8 +130,8 @@ export async function getMyProfile(): Promise<StudentProfileView> {
     avatar_file_id: rawProfile?.avatar_file_id || null,
     show_name: typeof rawProfile?.show_name === 'boolean' ? rawProfile.show_name : true,
     show_class: typeof rawProfile?.show_class === 'boolean' ? rawProfile.show_class : true,
-    reputation_score_cache: typeof rawProfile?.reputation_score_cache === 'number' ? rawProfile.reputation_score_cache : 10,
-    reputation_label_cache: typeof rawProfile?.reputation_label_cache === 'string' ? rawProfile.reputation_label_cache : 'Thành viên tích cực',
+    reputation_score_cache: typeof rawProfile?.reputation_score_cache === 'number' ? rawProfile.reputation_score_cache : 0,
+    reputation_label_cache: typeof rawProfile?.reputation_label_cache === 'string' ? rawProfile.reputation_label_cache : 'Mới',
     created_at: rawProfile?.created_at || user.created_at,
     updated_at: rawProfile?.updated_at || new Date().toISOString(),
   };
@@ -139,7 +139,7 @@ export async function getMyProfile(): Promise<StudentProfileView> {
   const privateProfile = {
     contact_email: typeof rawPrivateProfile?.contact_email === 'string' ? rawPrivateProfile.contact_email : (user.email || ''),
     phone: typeof rawPrivateProfile?.phone === 'string' ? rawPrivateProfile.phone : '',
-    show_email: typeof rawPrivateProfile?.show_email === 'boolean' ? rawPrivateProfile.show_email : true,
+    show_email: typeof rawPrivateProfile?.show_email === 'boolean' ? rawPrivateProfile.show_email : false,
     show_phone: typeof rawPrivateProfile?.show_phone === 'boolean' ? rawPrivateProfile.show_phone : false,
     face_file_id: rawPrivateProfile?.face_file_id || null,
     updated_at: rawPrivateProfile?.updated_at || new Date().toISOString(),

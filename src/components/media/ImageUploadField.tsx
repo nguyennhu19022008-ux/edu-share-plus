@@ -22,7 +22,7 @@ export default function ImageUploadField({
   existingMedia = [],
   onRemoveExistingMedia,
   removingFileId = '',
-  maxFiles = 5,
+  maxFiles = 3,
   disabled = false,
   mediaError = '',
   onClearError,
@@ -140,7 +140,7 @@ export default function ImageUploadField({
                 </div>
                 <div className="upload-thumb-footer">
                   <span className="upload-thumb-name">Ảnh {item.sortOrder + 1}</span>
-                  <span className="upload-thumb-size" style={{ color: '#16a34a' }}>Đã lưu</span>
+                  <span className="upload-thumb-size" style={{ color: '#2563eb' }}>Đã lưu</span>
                 </div>
               </div>
             ))}
@@ -217,7 +217,7 @@ export default function ImageUploadField({
                   {existingMedia.length === 0 && index === 0 ? (
                     <span className="upload-thumb-cover-tag">Ảnh bìa</span>
                   ) : existingMedia.length > 0 ? (
-                    <span className="upload-thumb-cover-tag" style={{ background: '#059669' }}>Mới</span>
+                    <span className="upload-thumb-cover-tag" style={{ background: '#2563eb' }}>Mới</span>
                   ) : null}
                   <button
                     type="button"

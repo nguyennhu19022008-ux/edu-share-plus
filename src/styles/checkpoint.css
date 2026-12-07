@@ -263,8 +263,8 @@ button, input, textarea, select { font: inherit; }
 .checkpoint-route-spinner {
   width: 18px;
   height: 18px;
-  border: 2px solid rgba(238, 77, 45, 0.2);
-  border-top-color: #ee4d2d;
+  border: 2px solid rgba(4, 120, 87, 0.2);
+  border-top-color: #047857;
   border-radius: 999px;
   animation: checkpoint-route-spin 0.7s linear infinite;
 }
@@ -353,7 +353,7 @@ button, input, textarea, select { font: inherit; }
   width: 20px;
   height: 20px;
   border: 3px solid #e2e8f0;
-  border-top-color: #ee4d2d;
+  border-top-color: #047857;
   border-radius: 50%;
   animation: routeSpin 0.8s linear infinite;
 }

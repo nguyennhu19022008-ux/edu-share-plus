@@ -19,14 +19,14 @@ CREATE INDEX IF NOT EXISTS idx_post_media_post_sort
 CREATE INDEX IF NOT EXISTS idx_contact_events_post_req 
   ON public.contact_events(post_id, requester_id);
 
--- 4. Saved Posts lookup index
-CREATE INDEX IF NOT EXISTS idx_saved_posts_user_post 
-  ON public.saved_posts(user_id, post_id);
+-- 4. Favorites lookup index (actual table is public.favorites, not saved_posts)
+CREATE INDEX IF NOT EXISTS idx_favorites_user_post
+  ON public.favorites(user_id, post_id);
 
 -- 5. Comments ordering index
-CREATE INDEX IF NOT EXISTS idx_comments_post_created 
+CREATE INDEX IF NOT EXISTS idx_comments_post_created
   ON public.comments(post_id, created_at ASC);
 
--- 6. Roster Entries lookup index
-CREATE INDEX IF NOT EXISTS idx_roster_entries_school_email 
-  ON public.roster_entries(school_id, normalized_email);
+-- 6. Student roster lookup index (actual table is private.student_roster)
+CREATE INDEX IF NOT EXISTS idx_private_student_roster_school_class_phone
+  ON private.student_roster(school_id, class_normalized, phone_normalized);

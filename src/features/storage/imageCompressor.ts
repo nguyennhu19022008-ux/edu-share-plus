@@ -7,9 +7,9 @@ export interface ImageCompressOptions {
   mimeType?: string;
 }
 
-const DEFAULT_MAX_WIDTH = 1440;
-const DEFAULT_MAX_HEIGHT = 1440;
-const DEFAULT_QUALITY = 0.82;
+const DEFAULT_MAX_WIDTH = 960;
+const DEFAULT_MAX_HEIGHT = 960;
+const DEFAULT_QUALITY = 0.72;
 
 function ensureFileMime(file: File, mime: string): File {
   if (file.type === mime) return file;

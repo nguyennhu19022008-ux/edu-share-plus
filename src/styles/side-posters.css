@@ -1,0 +1,358 @@
+/* ==========================================================================
+   Style 4 Editorial Side-Rail Posters (Dual Context Bookstores)
+   - Desktop >= 1560px: Full 184px vertical rails flanking 1160px .container
+   - Laptop 1400px - 1559px: Compact 124px rails with zero overlap
+   - <= 1399px: Hidden (automatically falls back to PartnerBookstoresSection)
+   ========================================================================== */
+
+.side-poster-rail {
+  position: fixed;
+  top: 88px;
+  z-index: 30;
+  width: 184px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #064e3b;
+  border-radius: 10px;
+  box-shadow: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: #0f172a;
+}
+
+.side-poster-rail--left {
+  left: max(12px, calc(50% - 580px - 204px));
+}
+
+.side-poster-rail--right {
+  right: max(12px, calc(50% - 580px - 204px));
+}
+
+.side-poster-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  background: #f8faf8;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.side-poster-eyebrow {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #064e3b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.side-poster-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.side-poster-close-btn:hover {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.side-poster-close-btn:focus-visible,
+.side-poster-cta-primary:focus-visible,
+.side-poster-cta-secondary:focus-visible,
+.side-poster-switch-btn:focus-visible,
+.side-poster-restore-btn:focus-visible {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
+}
+
+.side-poster-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #f1f5f1;
+  border-bottom: 1px solid #e2e8f0;
+  overflow: hidden;
+}
+
+.side-poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: opacity 250ms ease;
+}
+
+.side-poster-body {
+  padding: 10px 11px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-poster-route {
+  font-size: 10px;
+  font-weight: 700;
+  color: #047857;
+  letter-spacing: 0.02em;
+}
+
+.side-poster-title {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.28;
+  color: #0f172a;
+}
+
+.side-poster-address {
+  margin: 4px 0 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: #475569;
+}
+
+.side-poster-address svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #064e3b;
+}
+
+.side-poster-divider {
+  border-top: 1px solid #e2e8f0;
+  padding-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.side-poster-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.side-poster-rating-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+
+.side-poster-partner-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #064e3b;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+
+.side-poster-hours {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.side-poster-hours svg {
+  flex-shrink: 0;
+  color: #475569;
+}
+
+.side-poster-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.42;
+  color: #334155;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.side-poster-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.side-poster-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 32px;
+  border-radius: 7px;
+  background: #047857;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.side-poster-cta-primary:hover {
+  background: #064e3b;
+}
+
+.side-poster-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 30px;
+  border-radius: 7px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+.side-poster-cta-secondary:hover {
+  background: #f8faf8;
+  border-color: #94a3b8;
+}
+
+.side-poster-switcher {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 6px 10px 8px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8faf8;
+}
+
+.side-poster-switch-btn {
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.side-poster-switch-btn.is-active {
+  background: #064e3b;
+  border-color: #064e3b;
+  color: #ffffff;
+}
+
+.side-poster-restore-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 18px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  border-left: 3px solid #064e3b;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.side-poster-restore-btn:hover {
+  background: #f8faf8;
+}
+
+/* Compact Laptop Mode: 1400px - 1559px */
+@media (min-width: 1400px) and (max-width: 1559px) {
+  .side-poster-rail {
+    width: 124px;
+  }
+
+  .side-poster-rail--left {
+    left: max(8px, calc(50% - 580px - 136px));
+  }
+
+  .side-poster-rail--right {
+    right: max(8px, calc(50% - 580px - 136px));
+  }
+
+  .side-poster-eyebrow {
+    font-size: 8.5px;
+  }
+
+  .side-poster-body {
+    padding: 8px 8px 9px;
+    gap: 6px;
+  }
+
+  .side-poster-title {
+    font-size: 12.5px;
+  }
+
+  .side-poster-address {
+    font-size: 10.5px;
+  }
+
+  .side-poster-desc,
+  .side-poster-cta-secondary {
+    display: none;
+  }
+
+  .side-poster-cta-primary {
+    height: 28px;
+    font-size: 11px;
+  }
+
+  .side-poster-switcher {
+    padding: 5px 8px 6px;
+  }
+}
+
+/* Hidden below 1400px so 1160px center layout never overlaps */
+@media (max-width: 1399px) {
+  .side-poster-rail,
+  .side-poster-restore-btn {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-poster-img {
+    transition: none;
+  }
+}

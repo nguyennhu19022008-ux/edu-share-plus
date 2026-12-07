@@ -195,7 +195,7 @@ export default function EditPostPage() {
     const combined = [...selectedFiles, ...incomingFiles];
     const totalCount = media.length + combined.length;
     if (totalCount > POST_MEDIA_MAX_FILES) {
-      setMediaError(`Mỗi bài đăng được gắn tối đa 5 ảnh. Bài hiện có ${media.length} ảnh và bạn đã chọn thêm ${combined.length} ảnh.`);
+      setMediaError(`Mỗi bài đăng được gắn tối đa ${POST_MEDIA_MAX_FILES} ảnh. Bài hiện có ${media.length} ảnh và bạn đã chọn thêm ${combined.length} ảnh.`);
       return;
     }
     const validationError = validatePostMediaFiles(combined, media.length);

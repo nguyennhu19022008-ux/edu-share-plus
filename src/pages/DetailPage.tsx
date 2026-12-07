@@ -22,6 +22,7 @@ import { listPostMedia } from '../features/storage/mediaService';
 import type { SignedMedia } from '../features/storage/mediaModel';
 import { formatCurrency as formatMoney, formatDateTime as formatCommentTime } from '../lib/formatters';
 import PostMediaGallery from '../components/media/PostMediaGallery';
+import SidePosterRails from '../features/partners/SidePosterRails';
 
 function errorMessage(reason:unknown, fallback:string) {
   return reason instanceof Error ? reason.message : fallback;
@@ -49,6 +50,8 @@ function DetailState({ state, onRetry }:{ state:MarketplaceDetailLoadState; onRe
         <div className="breadcrumb"><button type="button" onClick={() => navigateLegacy('index')}>Trang chủ</button><span>›</span><b>Chi tiết bài đăng</b></div>
         {content}
       </main>
+      <SidePosterRails />
+
       <footer className="page-footer">Edu Share+ • Chia sẻ đồ dùng học tập an toàn trong trường</footer>
     </>
   );
@@ -402,6 +405,8 @@ export default function DetailPage() {
         targetTitle={reportModal.targetTitle}
         onClose={() => setReportModal((m) => ({ ...m, isOpen: false }))}
       />
+
+      <SidePosterRails />
 
       <footer className="page-footer">Edu Share+ • Chia sẻ đồ dùng học tập an toàn trong trường</footer>
     </>

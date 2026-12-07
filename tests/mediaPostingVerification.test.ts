@@ -42,16 +42,16 @@ test('2. Post media validation: limits, sizes, counts, and HEIC feedback', () =>
   ];
   assert.equal(validatePostMediaFiles(validBatch), null);
 
-  const exactFive = Array.from({ length: 5 }, (_, i) =>
+  const exactThree = Array.from({ length: 3 }, (_, i) =>
     file(`img_${i}.jpg`, 'image/jpeg', 500 * 1024)
   );
-  assert.equal(validatePostMediaFiles(exactFive), null);
+  assert.equal(validatePostMediaFiles(exactThree), null);
 
-  const sixFiles = [...exactFive, file('img_6.jpg', 'image/jpeg', 100 * 1024)];
-  assert.match(validatePostMediaFiles(sixFiles) ?? '', /tối đa 5 ảnh/i);
+  const fourFiles = [...exactThree, file('img_4.jpg', 'image/jpeg', 100 * 1024)];
+  assert.match(validatePostMediaFiles(fourFiles) ?? '', /tối đa 3 ảnh/i);
 
-  assert.equal(validatePostMediaFiles(validBatch, 2), null);
-  assert.match(validatePostMediaFiles(validBatch, 3) ?? '', /tối đa 5 ảnh/i);
+  assert.equal(validatePostMediaFiles([validBatch[0], validBatch[1]], 1), null);
+  assert.match(validatePostMediaFiles(validBatch, 1) ?? '', /tối đa 3 ảnh/i);
 
   const oversized = [file('huge_poster.png', 'image/png', 5 * 1024 * 1024 + 1)];
   assert.match(validatePostMediaFiles(oversized) ?? '', /5 MiB/i);
@@ -77,7 +77,7 @@ test('3. AddPostPage wiring: component renders visual preview grid, cover photo 
   assert.match(addSource, /navigateLegacy\(['"]myDetail['"],\s*\{\s*id\s*:\s*result\.id\s*\}\)/);
 });
 
-test('4. EditPostPage wiring: displays existing media, allows upload of additional media up to 5', () => {
+test('4. EditPostPage wiring: displays existing media, allows upload of additional media up to POST_MEDIA_MAX_FILES', () => {
   const editSource = readFileSync('src/pages/EditPostPage.tsx', 'utf8');
 
   assert.match(editSource, /listPostMedia/);

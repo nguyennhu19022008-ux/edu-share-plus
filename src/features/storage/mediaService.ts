@@ -8,7 +8,7 @@ import {
   type SignedMedia,
 } from './mediaModel';
 
-const SIGNED_URL_SECONDS = 300;
+const SIGNED_URL_SECONDS = 86400; // 24h để trình duyệt cache ảnh, giảm Egress Supabase
 
 type JsonRecord = Record<string, unknown>;
 
@@ -102,7 +102,7 @@ async function reserveUploadFinalize(
 }
 
 const signedUrlCache = new Map<string, { url: string; expiresAt: number }>();
-const CACHE_TTL_MS = 240 * 1000; // 4 minutes (signed URLs expire at 5 minutes)
+const CACHE_TTL_MS = 23 * 60 * 60 * 1000; // 23 hours (signed URLs expire at 24 hours)
 
 async function createPrivateSignedUrl(bucketName:string, path:string):Promise<string> {
   const cacheKey = `${bucketName}:${path}`;
