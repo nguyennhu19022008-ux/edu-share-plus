@@ -1,9 +1,7 @@
 import { navigateLegacy } from '../../../app/legacyRouter';
 import type { MarketPost, MarketPostDisplay, SmartMode } from '../types';
 import {
-  formatMarketCardDate,
   formatMarketMoney,
-  marketReputationTone,
   marketTradeClass,
   normalizeMarketReputationScore,
 } from '../viewUtils';
@@ -159,36 +157,79 @@ export function MarketplaceSmartStrip({
   );
 }
 
+const COVER_TONES = ['tone-teal', 'tone-ochre', 'tone-deep', 'tone-slate'] as const;
+
+function pickCoverTone(post: MarketPostDisplay): (typeof COVER_TONES)[number] {
+  if (post.tradeType === 'Bán giá rẻ') return 'tone-ochre';
+  if (post.tradeType === 'Cho mượn') return 'tone-deep';
+  let hash = 0;
+  for (let i = 0; i < post.id.length; i += 1) {
+    hash = (hash * 31 + post.id.charCodeAt(i)) >>> 0;
+  }
+  return COVER_TONES[hash % COVER_TONES.length];
+}
+
+function deriveCoverTitle(post: MarketPostDisplay): string {
+  const shortCat = post.category
+    .replace('Sách giáo khoa', 'SGK')
+    .replace('Sách tham khảo', 'Tham khảo')
+    .replace('Dụng cụ học tập', 'Dụng cụ')
+    .replace('Đồ điện tử nhỏ', 'Điện tử');
+  const grade = post.className && post.className !== 'Không công khai' ? post.className : '';
+  return grade ? `${shortCat} · ${grade}` : shortCat;
+}
+
+function formatPriceLabel(post: MarketPostDisplay): string {
+  if (post.price > 0) return formatMarketMoney(post.price);
+  if (post.tradeType === 'Cho mượn') return '0đ / kỳ';
+  if (post.tradeType === 'Trao đổi') return 'Trao đổi';
+  return '0đ';
+}
+
+function formatRepLabel(score: number, label?: string): string {
+  if (score <= 0 || label === 'Mới') return 'Thành viên mới';
+  const numText = Number.isInteger(score) ? String(score) : score.toFixed(1);
+  return `${numText}/10${label ? ` (${label})` : ''}`;
+}
+
 export function MarketplacePostCard({ post, saved, onToggleSaved }: { post:MarketPostDisplay; saved:boolean; onToggleSaved:()=>void }) {
   const score = normalizeMarketReputationScore(post.ownerReputationScore);
+  const tradeClass = marketTradeClass(post.tradeType);
+  const toneClass = pickCoverTone(post);
+  const openDetail = () => navigateLegacy('detail', { id: post.id });
+
   return (
     <article className="post-card market-product-card">
-      <div className="market-product-card-body">
-        <div className="market-product-card-top">
-          <div className="market-product-card-tags">
-            <span className={`market-product-tag ${marketTradeClass(post.tradeType)}`}>{post.tradeType}</span>
-            <span className="market-product-tag category">{post.category}</span>
-          </div>
-          {post.price > 0 ? <strong className="market-product-price">{formatMarketMoney(post.price)}</strong> : null}
+      <div className="card-visual-2c" onClick={openDetail} role="button" tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(); } }}>
+        <div className={`card-cover-2c ${toneClass}`}>
+          <small>{post.category}{post.hasImage ? ' · CÓ ẢNH' : ''}</small>
+          <b>{deriveCoverTitle(post)}</b>
         </div>
+        <span className={`card-trade-pill-2c ${tradeClass}`}>
+          {post.tradeType === 'Cho tặng' ? 'MIỄN PHÍ' : post.tradeType === 'Bán giá rẻ' ? 'BÁN RẺ' : post.tradeType.toUpperCase()}
+        </span>
+        <button
+          className={`card-save-floating-2c market-card-save-btn${saved ? ' saved' : ''}`}
+          type="button"
+          title={saved ? 'Bỏ lưu bài' : 'Lưu bài'}
+          aria-label={saved ? 'Bỏ lưu bài' : 'Lưu bài'}
+          aria-pressed={saved}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggleSaved();
+          }}
+        >
+          {saved
+            ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5A2.5 2.5 0 0 1 9 2h6a2.5 2.5 0 0 1 2.5 2.5V21L12 17.4 6.5 21V4.5Z" fill="currentColor"/></svg>
+            : <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4.5A2.5 2.5 0 0 1 9.5 2h5A2.5 2.5 0 0 1 17 4.5V21l-5-3.4L7 21V4.5Z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"/></svg>}
+        </button>
+      </div>
+
+      <div className="card-body-2c" onClick={openDetail}>
         <h3 className="market-product-title">{post.title}</h3>
-        <div className={`market-product-reputation ${marketReputationTone(score)}`}>
-          <span>Mức độ uy tín</span>
-          <strong>{Number.isInteger(score) ? score : score.toFixed(1)}/10{post.ownerReputationLabel ? ` (${post.ownerReputationLabel})` : ''}</strong>
-        </div>
-        <div className="market-product-card-footer">
-          <div className="market-product-owner">
-            <strong>{post.name}{post.className ? ` - ${post.className}` : ''}</strong>
-            <span>Đăng lúc: {formatMarketCardDate(post.date)}</span>
-          </div>
-          <div className="market-product-actions">
-            <button className={`market-card-save-btn${saved ? ' saved' : ''}`} type="button" title={saved ? 'Bỏ lưu bài' : 'Lưu bài'} aria-label={saved ? 'Bỏ lưu bài' : 'Lưu bài'} aria-pressed={saved} onClick={onToggleSaved}>
-              {saved
-                ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5A2.5 2.5 0 0 1 9 2h6a2.5 2.5 0 0 1 2.5 2.5V21L12 17.4 6.5 21V4.5Z" fill="currentColor"/></svg>
-                : <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4.5A2.5 2.5 0 0 1 9.5 2h5A2.5 2.5 0 0 1 17 4.5V21l-5-3.4L7 21V4.5Z" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round"/></svg>}
-            </button>
-            <button className="btn market-card-detail-btn" type="button" onClick={() => navigateLegacy('detail',{ id:post.id })}>Xem chi tiết</button>
-          </div>
+        <div className="card-meta-row-2c">
+          <strong className="card-price-2c">{formatPriceLabel(post)}</strong>
+          <span className="card-rep-2c">{formatRepLabel(score, post.ownerReputationLabel)}</span>
         </div>
       </div>
     </article>

@@ -1,0 +1,77 @@
+/* ==========================================================================
+   Edu Share+ — 2C Nordic Teal & Ochre Design Tokens (3-Layer Architecture)
+   Primitive -> Semantic -> Component
+   ========================================================================== */
+
+:root {
+  /* 1. Primitive Tokens */
+  --teal-900: #134E4A;
+  --teal-800: #115E59;
+  --teal-700: #0F766E;
+  --teal-600: #0D9488;
+  --teal-200: #99F6E4;
+  --teal-100: #CCFBF1;
+  --teal-50: #F0FDFA;
+
+  --ochre-900: #713F12;
+  --ochre-700: #A16207;
+  --ochre-500: #EAB308;
+  --ochre-100: #FEF9C3;
+
+  --ink-950: #0A0A0B;
+  --slate-700: #344054;
+  --slate-600: #475467;
+  --slate-500: #667085;
+
+  --line-teal: #DCE6E5;
+  --line-control: #D0D5DD;
+  --panel-teal: #F2F7F6;
+  --white: #FFFFFF;
+
+  --danger-700: #B91C1C;
+  --danger-100: #FEE2E2;
+
+  /* 2. Semantic Tokens */
+  --font: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+
+  --bg: var(--white);
+  --bg-2: var(--panel-teal);
+  --surface: var(--white);
+  --surface-soft: var(--panel-teal);
+  --hero-bg: var(--teal-900);
+
+  --text: var(--ink-950);
+  --ink-primary: var(--ink-950);
+  --ink-secondary: var(--slate-700);
+  --muted: var(--slate-600);
+  --ink-muted: var(--slate-600);
+
+  --primary: var(--teal-700);
+  --primary-dark: var(--teal-900);
+  --primary-soft: var(--teal-100);
+  --emerald-900: var(--teal-900);
+  --emerald-700: var(--teal-700);
+  --emerald-600: var(--teal-600);
+  --emerald-50: var(--teal-50);
+
+  --green: var(--teal-700);
+  --green-soft: var(--teal-100);
+  --amber: var(--ochre-500);
+  --amber-soft: var(--ochre-100);
+  --amber-ink: var(--ochre-900);
+
+  --line: var(--line-teal);
+  --line-strong: var(--line-control);
+  --hairline: var(--line-teal);
+  --canvas-warm: var(--white);
+  --canvas-paper: var(--panel-teal);
+
+  --focus-ring: 0 0 0 3px rgba(15, 118, 110, 0.22);
+
+  /* 3. Component Tokens */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --header-h: 68px;
+}

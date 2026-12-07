@@ -146,7 +146,7 @@ export default function StudentHeader({ activePage, user, notifications }: Stude
               className="btn primary student-login-header-btn"
               type="button"
               onClick={() => navigateLegacy('loginStudent')}
-              style={{ minHeight: '34px', padding: '0 14px', fontSize: '12.5px', borderRadius: '8px', fontWeight: 750, background: '#047857', border: '1px solid #047857', color: '#fff' }}
+              style={{ minHeight: '34px', padding: '0 14px', fontSize: '12.5px', borderRadius: '8px', fontWeight: 750, background: '#0F766E', border: '1px solid #0F766E', color: '#fff' }}
             >
               Đăng nhập
             </button>
@@ -161,7 +161,7 @@ export default function StudentHeader({ activePage, user, notifications }: Stude
               </button>
 
               <button className="nav-btn notify-btn student-notify-btn" type="button" title="Thông báo" aria-label="Thông báo" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((value) => !value)}>
-                <span className="notify-badge" style={{ display:unreadCount ? 'inline-flex' : 'none', background: '#047857' }}>{unreadCount || ''}</span>
+                <span className="notify-badge" style={{ display:unreadCount ? 'inline-flex' : 'none', background: '#EAB308', color: '#0A0A0B' }}>{unreadCount || ''}</span>
               </button>
 
               <button
@@ -196,10 +196,10 @@ export default function StudentHeader({ activePage, user, notifications }: Stude
               type="button"
               onClick={() => navigateLegacy('admin')}
               style={{
-                backgroundColor: '#ECFDF5',
-                color: '#047857',
+                backgroundColor: '#F0FDFA',
+                color: '#0F766E',
                 fontWeight: 750,
-                border: '1px solid #A7F3D0',
+                border: '1px solid #99F6E4',
                 borderRadius: '8px',
               }}
             >
@@ -220,7 +220,7 @@ export default function StudentHeader({ activePage, user, notifications }: Stude
               <button
                 type="button"
                 className="btn-mark-read"
-                style={{ background: 'none', border: 'none', color: '#047857', cursor: 'pointer', fontSize: '12px', fontWeight: 650 }}
+                style={{ background: 'none', border: 'none', color: '#0F766E', cursor: 'pointer', fontSize: '12px', fontWeight: 650 }}
                 onClick={handleMarkAllRead}
                 disabled={markingRead}
               >
@@ -248,7 +248,12 @@ export default function StudentHeader({ activePage, user, notifications }: Stude
           className={`mobile-nav-item${isHomePage ? ' active' : ''}`}
           onClick={() => navigateLegacy('index')}
         >
-          <span className="mobile-nav-icon">🏠</span>
+          <span className="mobile-nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <path d="M9 22V12h6v10" />
+            </svg>
+          </span>
           <span className="mobile-nav-label">Chợ</span>
         </button>
 
@@ -258,7 +263,11 @@ export default function StudentHeader({ activePage, user, notifications }: Stude
           onClick={() => navigateLegacy('add')}
           title="Đăng đồ dùng mới"
         >
-          <span className="mobile-nav-icon-add">➕</span>
+          <span className="mobile-nav-icon-add" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
           <span className="mobile-nav-label">Đăng bài</span>
         </button>
 
@@ -267,7 +276,12 @@ export default function StudentHeader({ activePage, user, notifications }: Stude
           className={`mobile-nav-item${isMyPostsPage ? ' active' : ''}`}
           onClick={() => navigateLegacy('myPosts')}
         >
-          <span className="mobile-nav-icon">📦</span>
+          <span className="mobile-nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+              <path d="M14 2v4a2 2 0 0 0 2 2h4M16 13H8M16 17H8" />
+            </svg>
+          </span>
           <span className="mobile-nav-label">Bài của tôi</span>
         </button>
 
@@ -276,7 +290,12 @@ export default function StudentHeader({ activePage, user, notifications }: Stude
           className={`mobile-nav-item${isProfilePage ? ' active' : ''}`}
           onClick={() => navigateLegacy('profile')}
         >
-          <span className="mobile-nav-icon">👤</span>
+          <span className="mobile-nav-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </span>
           <span className="mobile-nav-label">Hồ sơ</span>
         </button>
       </nav>

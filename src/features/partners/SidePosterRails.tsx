@@ -142,41 +142,11 @@ function SidePosterRail({ side, stores, hidden, staggerMs = 0, onHide }: SingleR
 
       <div className="side-poster-body">
         <div>
-          <div className="side-poster-route">{store.routeLabel}</div>
           <h3 className="side-poster-title">{store.name}</h3>
-          <p className="side-poster-address">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-              <circle cx="12" cy="10" r="3" />
-            </svg>
-            <span>{store.shortAddress}</span>
+          <p className="side-poster-meta-line">
+            {store.rating ? `★ ${store.rating} · ` : 'Đối tác · '}
+            {store.shortHours}
           </p>
-        </div>
-
-        <div className="side-poster-divider">
-          <div className="side-poster-badge-row">
-            {store.rating ? (
-              <span className="side-poster-rating-pill">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="#d97706" aria-hidden="true">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                </svg>
-                {store.rating}{typeof store.reviewCount === 'number' ? ` (${store.reviewCount})` : ''}
-              </span>
-            ) : (
-              <span className="side-poster-partner-pill">Đã ký Thư ngỏ</span>
-            )}
-          </div>
-
-          <div className="side-poster-hours">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <polyline points="12 6 12 12 16 14" />
-            </svg>
-            <span>{store.shortHours}</span>
-          </div>
-
-          <div className="side-poster-ad-headline">{store.adHeadline}</div>
-          <p className="side-poster-desc">{store.adDescription}</p>
         </div>
 
         <div className="side-poster-actions">
@@ -184,7 +154,7 @@ function SidePosterRail({ side, stores, hidden, staggerMs = 0, onHide }: SingleR
             href={buildBookstoreSatelliteLinkUrl(store)}
             target="_blank"
             rel="noopener noreferrer"
-            className="side-poster-cta-primary"
+            className="side-poster-cta-primary side-poster-btn-primary"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
@@ -195,12 +165,13 @@ function SidePosterRail({ side, stores, hidden, staggerMs = 0, onHide }: SingleR
           </a>
           <a
             href={normalizeTelHref(store.phone)}
-            className="side-poster-cta-secondary"
+            className="side-poster-cta-secondary side-poster-btn-phone"
+            aria-label={`Gọi ${store.name}: ${store.phone}`}
+            title={`Gọi ${store.phone}`}
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
             </svg>
-            Gọi {store.phone}
           </a>
         </div>
       </div>

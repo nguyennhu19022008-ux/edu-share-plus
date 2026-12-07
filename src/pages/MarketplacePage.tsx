@@ -6,7 +6,7 @@ import { currentRelativeTarget } from '../features/auth/session/routeAccess';
 import { listMySavedPosts, setPostSaved } from '../features/interactions/interactionService';
 import { SkeletonMarketplaceGrid } from '../components/common/Skeleton';
 import { StickerLoader } from '../components/common/StickerLoader';
-import { MarketplacePostCard, MarketplaceSmartStrip, MarketStatIcon } from '../features/marketplace/components/MarketplaceCards';
+import { MarketplacePostCard, MarketplaceSmartStrip } from '../features/marketplace/components/MarketplaceCards';
 import MarketplacePagination from '../features/marketplace/components/MarketplacePagination';
 import PartnerBookstoresSection from '../features/partners/PartnerBookstoresSection';
 import SidePosterRails from '../features/partners/SidePosterRails';
@@ -61,8 +61,21 @@ export default function MarketplacePage() {
   const [error,setError] = useState<string | null>(null);
   const [retryKey,setRetryKey] = useState(0);
   const [savedIds,setSavedIds] = useState<Set<string>>(new Set());
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersRef = useRef<HTMLElement | null>(null);
+  const heroSearchInputRef = useRef<HTMLInputElement | null>(null);
   const requestSequence = useRef(0);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        heroSearchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   useEffect(() => {
     if (!auth.session) {
@@ -215,100 +228,198 @@ export default function MarketplacePage() {
     <>
       <StudentHeader activePage="index" />
       <main className="container ecom-page market-page">
-        <section className="market-hero">
-          <div className="market-hero-copy">
-            <span className="eyebrow">CHỢ ĐỒ DÙNG HỌC TẬP</span>
-            <h1>Lướt nhanh, tìm đúng món đồ bạn cần</h1>
-            <p>Các bài đang hiển thị đều đã qua bước kiểm duyệt và tuân theo phạm vi chia sẻ của trường.</p>
-            <div className="hero-search">
-              <input value={heroKeyword} onChange={(event)=>setHeroKeyword(event.target.value)} onKeyDown={(event)=>{ if(event.key==='Enter') runHeroSearch(); }} placeholder="Tìm sách, vở, bút, đồng phục, máy tính..." />
-              <button className="btn primary" type="button" onClick={runHeroSearch}>Tìm kiếm</button>
+        <section className="hero-2c">
+          <div>
+            <div className="hero-2c-kicker">CHỢ HỌC LIỆU · THPT NGUYỄN DU</div>
+            <h1>Cần gì, gõ vào là thấy.</h1>
+            <p className="hero-2c-lede">Sách giáo khoa, máy tính, đồng phục từ các bạn cùng trường — đã được giáo viên kiểm duyệt.</p>
+            <div className="hero-2c-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                ref={heroSearchInputRef}
+                value={heroKeyword}
+                onChange={(event) => setHeroKeyword(event.target.value)}
+                onKeyDown={(event) => { if (event.key === 'Enter') runHeroSearch(); }}
+                placeholder="Ví dụ: SGK Toán 12, Casio fx-580VN X..."
+                aria-label="Tìm nhanh học liệu"
+              />
+              <span className="hero-2c-kbd" aria-hidden="true">Ctrl K</span>
+              <button className="btn primary" type="button" onClick={runHeroSearch}>Tìm</button>
             </div>
           </div>
-          <aside className="market-banner">
-            <span>EDU DEAL</span>
-            <b>Chia sẻ để<br/>tiết kiệm hơn</b>
-            <p>Cho mượn • Cho tặng • Trao đổi • Bán giá rẻ</p>
-            <button className="btn light" type="button" onClick={()=>navigateLegacy('add')}>+ Đăng bài mới</button>
-          </aside>
+
+          <div className="hero-2c-right">
+            <div className="hero-2c-photo">
+              <img src="/assets/landing-curriculum-stem.jpg" alt="Sách giáo khoa và học liệu chia sẻ" />
+            </div>
+            <div className="hero-2c-stat">
+              <strong>{view.stats.totalOpen}</strong>
+              <span>món đang có</span>
+            </div>
+            <div className="hero-2c-stat">
+              <strong>{view.stats.free}</strong>
+              <span>món miễn phí</span>
+            </div>
+          </div>
         </section>
 
-        <section className="market-stat-grid" aria-label="Thống kê bài đăng">
-          <article className="market-stat-card tone-blue"><div className="market-stat-copy"><span className="market-stat-label">Bài đăng phù hợp</span><strong className="market-stat-value">{view.stats.totalOpen}</strong></div><MarketStatIcon type="list"/></article>
-          <article className="market-stat-card tone-green"><div className="market-stat-copy"><span className="market-stat-label">Cho tặng</span><strong className="market-stat-value">{view.stats.free}</strong></div><MarketStatIcon type="gift"/></article>
-          <article className="market-stat-card tone-orange"><div className="market-stat-copy"><span className="market-stat-label">Bán giá rẻ</span><strong className="market-stat-value">{view.stats.sale}</strong></div><MarketStatIcon type="tag"/></article>
-          <article className="market-stat-card tone-violet"><div className="market-stat-copy"><span className="market-stat-label">Có ảnh minh họa</span><strong className="market-stat-value">{view.stats.hasImage}</strong></div><MarketStatIcon type="image"/></article>
+        <section className="doors-2c" aria-label="Bắt đầu nhanh">
+          <button
+            type="button"
+            className="door-2c is-free"
+            onClick={() => {
+              updateFilter('tradeType', 'Cho tặng');
+              filtersRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
+            <span className="door-2c-num">01</span>
+            <b>Nhận đồ miễn phí</b>
+            <span>{view.stats.free} món đang chờ</span>
+            <span className="door-2c-arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="door-2c is-loan"
+            onClick={() => {
+              updateFilter('tradeType', 'Cho mượn');
+              filtersRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
+            <span className="door-2c-num">02</span>
+            <b>Mượn theo học kỳ</b>
+            <span>Trả lại vào cuối kỳ</span>
+            <span className="door-2c-arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="door-2c is-post"
+            onClick={() => navigateLegacy('add')}
+          >
+            <span className="door-2c-num">03</span>
+            <b>Đăng đồ cũ</b>
+            <span>Chụp ảnh, xong trong 1 phút</span>
+            <span className="door-2c-arrow" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+            </span>
+          </button>
         </section>
 
-        <section ref={filtersRef} className="toolbar market-toolbar market-filter-card" aria-label="Bộ lọc bài đăng">
-          <div className="market-filter-head">
-            <div className="market-filter-heading">
-              <span className="market-filter-heading-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M8 4v6M8 14v6M16 4v6M16 14v6" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round"/></svg></span>
-              <span>Bộ lọc tìm kiếm</span>
+        <section ref={filtersRef} aria-label="Bộ lọc bài đăng">
+          <div className="market-feed-head-2c">
+            <h2>Mới đăng hôm nay</h2>
+            <div className="market-feed-controls-2c">
+              <div className="seg-2c" role="group" aria-label="Lọc nhanh theo hình thức">
+                <button
+                  type="button"
+                  className={filters.tradeType === '' ? 'active' : ''}
+                  onClick={() => updateFilter('tradeType', '')}
+                >
+                  Tất cả
+                </button>
+                <button
+                  type="button"
+                  className={filters.tradeType === 'Cho tặng' ? 'active' : ''}
+                  onClick={() => updateFilter('tradeType', 'Cho tặng')}
+                >
+                  Miễn phí
+                </button>
+                <button
+                  type="button"
+                  className={filters.tradeType === 'Cho mượn' ? 'active' : ''}
+                  onClick={() => updateFilter('tradeType', 'Cho mượn')}
+                >
+                  Cho mượn
+                </button>
+                <button
+                  type="button"
+                  className={filters.tradeType === 'Bán giá rẻ' ? 'active' : ''}
+                  onClick={() => updateFilter('tradeType', 'Bán giá rẻ')}
+                >
+                  Bán rẻ
+                </button>
+              </div>
+              <button
+                type="button"
+                className={`filter-toggle-2c${filtersOpen ? ' active' : ''}`}
+                aria-expanded={filtersOpen}
+                onClick={() => setFiltersOpen((prev) => !prev)}
+              >
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+                </svg>
+                Lọc
+              </button>
             </div>
-            <button className="market-clear-filter" type="button" onClick={clearFilters}>Xóa bộ lọc</button>
           </div>
 
-          <div className="market-filter-main">
-            <div className="market-filter-search">
-              <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8"/><path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></span>
-              <input aria-label="Tìm kiếm bài đăng" value={keyword} onChange={(event)=>updateKeyword(event.target.value)} placeholder="Tìm theo tiêu đề hoặc mô tả..." />
-            </div>
-            <select aria-label="Lọc theo hình thức" value={filters.tradeType} onChange={(event)=>updateFilter('tradeType',event.target.value as ''|TradeType)}>
-              <option value="">Tất cả loại hình</option>{TRADE_TYPES.map((type)=><option key={type} value={type}>{type}</option>)}
-            </select>
-            <select aria-label="Lọc theo danh mục" value={filters.categoryId} onChange={(event)=>updateFilter('categoryId',event.target.value)}>
-              <option value="">Tất cả danh mục</option>{view.categories.map((category)=><option key={category.id} value={category.id}>{category.name}</option>)}
-            </select>
-            <select aria-label="Lọc theo lớp" value={filters.classId} onChange={(event)=>updateFilter('classId',event.target.value)}>
-              <option value="">Tất cả lớp học</option>{view.classes.map((classItem)=><option key={classItem.id} value={classItem.id}>{classItem.label}</option>)}
-            </select>
-          </div>
+          {filtersOpen ? (
+            <div className="toolbar market-toolbar market-filter-drawer-2c">
+              <div className="market-filter-head">
+                <div className="market-filter-heading">
+                  <span>Bộ lọc chi tiết</span>
+                </div>
+                <button className="market-clear-filter" type="button" onClick={clearFilters}>Xóa bộ lọc</button>
+              </div>
 
-          <div className="market-filter-divider" />
-          <div className="market-filter-bottom">
-            <div className="market-sort-control">
-              <span>Sắp xếp:</span>
-              <select aria-label="Sắp xếp bài đăng" value={filters.sort} onChange={(event)=>updateFilter('sort',event.target.value as MarketSort)}>
-                <option value="new">Mới nhất</option><option value="priceAsc">Giá thấp trước</option><option value="priceDesc">Giá cao trước</option><option value="image">Có ảnh trước</option>
-              </select>
+              <div className="market-filter-main">
+                <div className="market-filter-search">
+                  <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8"/><path d="m16 16 4 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/></svg></span>
+                  <input aria-label="Tìm kiếm bài đăng" value={keyword} onChange={(event)=>updateKeyword(event.target.value)} placeholder="Tìm theo tiêu đề hoặc mô tả..." />
+                </div>
+                <select aria-label="Lọc theo hình thức" value={filters.tradeType} onChange={(event)=>updateFilter('tradeType',event.target.value as ''|TradeType)}>
+                  <option value="">Tất cả loại hình</option>{TRADE_TYPES.map((type)=><option key={type} value={type}>{type}</option>)}
+                </select>
+                <select aria-label="Lọc theo danh mục" value={filters.categoryId} onChange={(event)=>updateFilter('categoryId',event.target.value)}>
+                  <option value="">Tất cả danh mục</option>{view.categories.map((category)=><option key={category.id} value={category.id}>{category.name}</option>)}
+                </select>
+                <select aria-label="Lọc theo lớp" value={filters.classId} onChange={(event)=>updateFilter('classId',event.target.value)}>
+                  <option value="">Tất cả lớp học</option>{view.classes.map((classItem)=><option key={classItem.id} value={classItem.id}>{classItem.label}</option>)}
+                </select>
+              </div>
+
+              <div className="market-filter-divider" />
+              <div className="market-filter-bottom">
+                <div className="market-sort-control">
+                  <span>Sắp xếp:</span>
+                  <select aria-label="Sắp xếp bài đăng" value={filters.sort} onChange={(event)=>updateFilter('sort',event.target.value as MarketSort)}>
+                    <option value="new">Mới nhất</option><option value="priceAsc">Giá thấp trước</option><option value="priceDesc">Giá cao trước</option><option value="image">Có ảnh trước</option>
+                  </select>
+                </div>
+                <div className="market-smart-switches" role="group" aria-label="Tùy chọn xếp hạng uy tín và gợi ý AI">
+                  <label className={`market-switch-control${smartMode === 'rank' ? ' is-active' : ''}`}>
+                    <span>Bật xếp hạng theo uy tín</span>
+                    <input
+                      type="checkbox"
+                      aria-label="Bật xếp hạng theo uy tín"
+                      checked={smartMode === 'rank'}
+                      onChange={(event) => toggleSmartMode('rank', event.target.checked)}
+                    />
+                    <span className="market-switch" aria-hidden="true" />
+                  </label>
+                  <span className="market-switch-separator" aria-hidden="true" />
+                  <label className={`market-switch-control market-switch-control-ai${smartMode === 'ai' ? ' is-active' : ''}`}>
+                    <span>Bật gợi ý AI</span>
+                    <input
+                      type="checkbox"
+                      aria-label="Bật gợi ý AI"
+                      checked={smartMode === 'ai'}
+                      onChange={(event) => toggleSmartMode('ai', event.target.checked)}
+                    />
+                    <span className="market-switch" aria-hidden="true" />
+                  </label>
+                </div>
+              </div>
             </div>
-            <div className="market-smart-switches" role="group" aria-label="Tùy chọn xếp hạng uy tín và gợi ý AI">
-              <label className={`market-switch-control${smartMode === 'rank' ? ' is-active' : ''}`}>
-                <span className="market-switch-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                    <path d="m9 12 2 2 4-4" />
-                  </svg>
-                </span>
-                <span>Bật xếp hạng theo uy tín</span>
-                <input
-                  type="checkbox"
-                  aria-label="Bật xếp hạng theo uy tín"
-                  checked={smartMode === 'rank'}
-                  onChange={(event) => toggleSmartMode('rank', event.target.checked)}
-                />
-                <span className="market-switch" aria-hidden="true" />
-              </label>
-              <span className="market-switch-separator" aria-hidden="true" />
-              <label className={`market-switch-control market-switch-control-ai${smartMode === 'ai' ? ' is-active' : ''}`}>
-                <span className="market-switch-icon market-spark" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
-                    <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
-                  </svg>
-                </span>
-                <span>Bật gợi ý AI</span>
-                <input
-                  type="checkbox"
-                  aria-label="Bật gợi ý AI"
-                  checked={smartMode === 'ai'}
-                  onChange={(event) => toggleSmartMode('ai', event.target.checked)}
-                />
-                <span className="market-switch" aria-hidden="true" />
-              </label>
-            </div>
-          </div>
+          ) : null}
         </section>
 
         {!loading && !error && smartMode !== 'off' ? (
@@ -320,11 +431,6 @@ export default function MarketplacePage() {
             onModeChange={setSmartMode}
           />
         ) : null}
-
-        <div className="listing-title">
-          <div><span className="eyebrow">SẢN PHẨM ĐANG MỞ</span><h2>Khám phá đồ dùng học tập</h2></div>
-          <button className="btn primary" type="button" onClick={()=>navigateLegacy('add')}>+ Đăng bài</button>
-        </div>
 
         <section className="post-grid" aria-busy={loading}>
           {loading ? (
