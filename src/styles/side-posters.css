@@ -1,17 +1,19 @@
 /* ==========================================================================
    Style 4 Editorial Side-Rail Posters (Dual Context Bookstores)
-   - Desktop >= 1720px (1920px): Large 268px vertical posters
-   - Desktop 1560px - 1719px (1600px): Balanced 210px vertical posters
-   - Laptop 1400px - 1559px (1440px): Compact 140px rails with zero overlap
-   - <= 1399px: Hidden (falls back to PartnerBookstoresSection)
+   - Gutter-aware width (--rail-w), centered both horizontally inside the side
+     gutters and vertically in the viewport below the sticky header.
+   - Guarantees >= 22px breathing room from center 1160px marketplace cards.
    ========================================================================== */
 
 .side-poster-rail {
+  --rail-w: clamp(164px, calc(50vw - 600px - 44px), 296px);
   position: fixed;
-  top: 84px;
+  top: calc(50% + 34px);
+  transform: translateY(-50%);
   z-index: 30;
-  width: 268px;
-  min-height: min(640px, calc(100vh - 112px));
+  width: var(--rail-w);
+  min-height: min(670px, calc(100vh - 108px));
+  max-height: calc(100vh - 96px);
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-top: 3px solid #064e3b;
@@ -24,11 +26,11 @@
 }
 
 .side-poster-rail--left {
-  left: max(20px, calc(50% - 580px - 292px));
+  left: max(16px, calc((50vw - 600px - var(--rail-w)) / 2));
 }
 
 .side-poster-rail--right {
-  right: max(20px, calc(50% - 580px - 292px));
+  right: max(16px, calc((50vw - 600px - var(--rail-w)) / 2));
 }
 
 .side-poster-header {
@@ -36,10 +38,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  height: 38px;
-  padding: 0 12px;
+  height: 40px;
+  padding: 0 13px;
   background: #f8faf8;
   border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
 }
 
 .side-poster-header-meta {
@@ -117,15 +120,17 @@
 }
 
 .side-poster-body {
-  padding: 14px 14px 16px;
+  padding: 15px 15px 16px;
   display: flex;
   flex-direction: column;
   flex: 1;
-  gap: 10px;
+  gap: 11px;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .side-poster-route {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #047857;
   letter-spacing: 0.02em;
@@ -133,9 +138,9 @@
 
 .side-poster-title {
   margin: 3px 0 0;
-  font-size: 19px;
+  font-size: 20px;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.24;
   color: #0f172a;
 }
 
@@ -144,7 +149,7 @@
   display: flex;
   align-items: flex-start;
   gap: 5px;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.4;
   color: #475569;
 }
@@ -173,7 +178,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   color: #92400e;
   background: #fef3c7;
@@ -184,7 +189,7 @@
 .side-poster-partner-pill {
   display: inline-flex;
   align-items: center;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #064e3b;
   background: #ecfdf5;
@@ -216,7 +221,7 @@
 
 .side-poster-desc {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.48;
   color: #334155;
   display: -webkit-box;
@@ -239,11 +244,11 @@
   justify-content: center;
   gap: 6px;
   width: 100%;
-  height: 40px;
+  height: 42px;
   border-radius: 8px;
   background: #047857;
   color: #ffffff;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 700;
   text-decoration: none;
   box-sizing: border-box;
@@ -264,7 +269,7 @@
   background: #ffffff;
   border: 1px solid #cbd5e1;
   color: #0f172a;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   text-decoration: none;
   box-sizing: border-box;
@@ -338,19 +343,10 @@
   }
 }
 
-/* Medium Desktop: 1560px - 1719px */
-@media (min-width: 1560px) and (max-width: 1719px) {
+/* Medium Desktop: 1560px - 1759px */
+@media (min-width: 1560px) and (max-width: 1759px) {
   .side-poster-rail {
-    width: 210px;
-    min-height: min(560px, calc(100vh - 112px));
-  }
-
-  .side-poster-rail--left {
-    left: max(12px, calc(50% - 580px - 228px));
-  }
-
-  .side-poster-rail--right {
-    right: max(12px, calc(50% - 580px - 228px));
+    min-height: min(560px, calc(100vh - 108px));
   }
 
   .side-poster-eyebrow {
@@ -367,10 +363,7 @@
   }
 
   .side-poster-address,
-  .side-poster-desc {
-    font-size: 12.5px;
-  }
-
+  .side-poster-desc,
   .side-poster-ad-headline {
     font-size: 12.5px;
   }
@@ -385,16 +378,16 @@
 /* Compact Laptop Mode: 1400px - 1559px */
 @media (min-width: 1400px) and (max-width: 1559px) {
   .side-poster-rail {
-    width: 140px;
+    --rail-w: clamp(124px, calc(50vw - 595px - 28px), 156px);
     min-height: auto;
   }
 
   .side-poster-rail--left {
-    left: max(8px, calc(50% - 580px - 152px));
+    left: max(8px, calc((50vw - 595px - var(--rail-w)) / 2));
   }
 
   .side-poster-rail--right {
-    right: max(8px, calc(50% - 580px - 152px));
+    right: max(8px, calc((50vw - 595px - var(--rail-w)) / 2));
   }
 
   .side-poster-eyebrow {
@@ -426,7 +419,7 @@
   }
 
   .side-poster-cta-primary {
-    height: 30px;
+    height: 32px;
     font-size: 11.5px;
   }
 }
