@@ -951,3 +951,168 @@ main.container.landing-page {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ==========================================================================
+   LandingPage — 2C Nordic Teal & Ochre Override
+   ========================================================================== */
+:root {
+  --lp-bg-pure: #FFFFFF;
+  --lp-bg-canvas: #FFFFFF;
+  --lp-bg-subtle: #F2F7F6;
+  --lp-bg-obsidian: #134E4A;
+  --lp-bg-obsidian-subtle: #115E59;
+
+  --lp-ink-primary: #0A0A0B;
+  --lp-ink-secondary: #344054;
+  --lp-ink-muted: #475467;
+  --lp-ink-faint: #667085;
+
+  --lp-accent-teal: #0F766E;
+  --lp-accent-teal-hover: #134E4A;
+  --lp-accent-teal-subtle: #CCFBF1;
+  --lp-accent-teal-border: #99F6E4;
+  --lp-accent-emerald: #0F766E;
+
+  --lp-accent-amber: #A16207;
+  --lp-accent-amber-subtle: #FEF9C3;
+  --lp-accent-amber-border: #FDE047;
+
+  --lp-border-hairline: #DCE6E5;
+  --lp-border-subtle: #D0D5DD;
+  --lp-border-focus: #0F766E;
+  --lp-font-mono: 'JetBrains Mono', Consolas, monospace;
+}
+
+.landing-v2-body {
+  background-color: #FFFFFF !important;
+  font-family: var(--font) !important;
+}
+
+.lp-topbar {
+  background-color: #134E4A !important;
+  border-bottom: 1px solid #115E59 !important;
+}
+
+.lp-topbar-badge {
+  color: #FDE047 !important;
+}
+
+.lp-topbar-dot {
+  background-color: #EAB308 !important;
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.25) !important;
+}
+
+.lp-header {
+  background-color: #FFFFFF !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.lp-brand-icon {
+  background: #0F766E !important;
+  border-color: #0F766E !important;
+  border-radius: 7px !important;
+}
+
+.lp-hero-section {
+  padding-top: 28px !important;
+  padding-bottom: 36px !important;
+}
+
+.lp-hero-frame {
+  background-color: #134E4A;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.065) 1px, transparent 1px);
+  background-size: 32px 32px;
+  border-radius: 14px;
+  padding: clamp(24px, 3.6vw, 48px);
+  gap: clamp(24px, 3vw, 44px) !important;
+}
+
+.lp-hero-left {
+  padding: 0 !important;
+}
+
+.lp-kicker-badge {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #CCFBF1 !important;
+  font-family: var(--font-mono);
+}
+
+.lp-hero-title {
+  color: #FFFFFF !important;
+}
+
+.lp-hero-highlight {
+  color: #99F6E4 !important;
+  text-decoration-color: #EAB308 !important;
+}
+
+.lp-hero-desc {
+  color: #CCFBF1 !important;
+}
+
+.lp-search-bar {
+  background: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  border-radius: 10px !important;
+}
+
+.lp-quick-label {
+  color: #CCFBF1 !important;
+}
+
+.lp-quick-chip {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #FFFFFF !important;
+}
+
+.lp-quick-chip:hover {
+  background: #FFFFFF !important;
+  color: #134E4A !important;
+}
+
+.lp-hero-right {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 20px;
+  border: 1px solid #99F6E4;
+}
+
+.lp-hero-right-note {
+  color: #CCFBF1 !important;
+}
+
+.lp-btn-primary,
+.lp-search-btn {
+  background-color: #0F766E !important;
+  border-color: #0F766E !important;
+  color: #FFFFFF !important;
+}
+
+.lp-btn-primary:hover,
+.lp-search-btn:hover {
+  background-color: #0D9488 !important;
+  border-color: #0D9488 !important;
+}
+
+.lp-step-num {
+  font-family: var(--font-mono) !important;
+  color: #0F766E !important;
+}
+
+.lp-footer {
+  background-color: #134E4A !important;
+  border-top: 1px solid #115E59 !important;
+}
+
+@media (max-width: 768px) {
+  .lp-hero-frame {
+    padding: 22px 16px;
+    border-radius: 12px;
+  }
+}
