@@ -1046,11 +1046,13 @@ main.container.landing-page {
   color: #FFFFFF !important;
 }
 
+.lp-hero-title-accent,
 .lp-hero-highlight {
   color: #99F6E4 !important;
   text-decoration-color: #EAB308 !important;
 }
 
+.lp-hero-description,
 .lp-hero-desc {
   color: #CCFBF1 !important;
 }
@@ -1061,16 +1063,19 @@ main.container.landing-page {
   border-radius: 10px !important;
 }
 
+.lp-quick-pills-label,
 .lp-quick-label {
   color: #CCFBF1 !important;
 }
 
+.lp-quick-pill,
 .lp-quick-chip {
-  background: rgba(255, 255, 255, 0.12) !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
   color: #FFFFFF !important;
 }
 
+.lp-quick-pill:hover,
 .lp-quick-chip:hover {
   background: #FFFFFF !important;
   color: #134E4A !important;
@@ -1084,7 +1089,7 @@ main.container.landing-page {
 }
 
 .lp-hero-right-note {
-  color: #CCFBF1 !important;
+  color: #475467 !important;
 }
 
 .lp-btn-primary,
